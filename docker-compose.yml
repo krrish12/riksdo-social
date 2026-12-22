@@ -3,17 +3,34 @@ services:
     image: postgres:16-alpine
     container_name: riksdo-social-postgres
     environment:
-      POSTGRES_DB: riksdo_social
-      POSTGRES_USER: riksdo
-      POSTGRES_PASSWORD: local_dev_only
+      POSTGRES_DB: ${POSTGRES_DB:-riksdo_social}
+      POSTGRES_USER: ${POSTGRES_USER:-riksdo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only}
     ports:
       - "5432:5432"
     volumes:
       - riksdo_social_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U riksdo -d riksdo_social"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-riksdo} -d ${POSTGRES_DB:-riksdo_social}"]
       interval: 5s
       timeout: 5s
       retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: riksdo-social-api
+    environment:
+      PORT: 8080
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-riksdo_social}
+      DATABASE_USERNAME: ${POSTGRES_USER:-riksdo}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:-local_dev_only}
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   riksdo_social_pgdata:
