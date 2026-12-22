@@ -22,6 +22,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun RiksdoSocialApp() {
     var selected by remember { mutableStateOf(Destination.Home) }
